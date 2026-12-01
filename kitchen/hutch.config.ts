@@ -1,7 +1,7 @@
 // @hutch cli=0.29.0 cottontail=0.7.3
 export default {
 	electrobun: {
-		version: "2026.11.7",
+		version: "2026.12.0",
 	},
 	packageManager: "npm",
 	scripts: {
