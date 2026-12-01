@@ -977,9 +977,13 @@ static void watch_child(jsr_runtime *rt, JSContextRef ctx, pid_t pid, JSObjectRe
     dispatch_source_t source = dispatch_source_create(DISPATCH_SOURCE_TYPE_PROC, (uintptr_t)pid, DISPATCH_PROC_EXIT, g_child_queue);
     dispatch_source_set_event_handler(source, ^{ reap_child(rt, pid, source); });
     dispatch_source_set_cancel_handler(source, ^{ dispatch_release(source); });
+    // Held for the check below before arming: once armed, a child that already
+    // exited is reaped on g_child_queue, whose cancel handler drops the
+    // creation reference, so retaining after dispatch_resume could touch a
+    // freed source (a crash at startup on macOS, T21642).
+    dispatch_retain(source);
     dispatch_resume(source);
     // A child that exited before the source was armed: reap it now.
-    dispatch_retain(source);
     dispatch_async(g_child_queue, ^{
         if (!dispatch_source_testcancel(source)) reap_child(rt, pid, source);
         dispatch_release(source);

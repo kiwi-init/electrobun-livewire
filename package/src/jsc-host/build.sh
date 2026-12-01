@@ -18,6 +18,7 @@ CFLAGS="-O2 -Wall -Wextra -Werror -std=gnu11 -I$OUT/gen -I$HERE -I$HERE/ffi"
 SOURCES="$HERE/runtime.c $HERE/worker.c $HERE/node.c $HERE/sqlite.c $HERE/vendor/monocypher/monocypher.c $HERE/vendor/monocypher/monocypher-ed25519.c $HERE/ffi/natives.c $HERE/jsc-run.c"
 if [ "$(uname -s)" = "Darwin" ]; then
   clang -O2 -dynamiclib -o "$OUT/libjsctest.dylib" "$HERE/tests/ffi/testlib.c"
+  clang -O2 -Wall -Wextra -Werror -dynamiclib -o "$OUT/libslowresume.dylib" "$HERE/tests/node/slow-resume.c"
   # shellcheck disable=SC2086
   clang $CFLAGS -fobjc-arc -framework JavaScriptCore -framework CoreFoundation -framework Foundation -framework Security -lz -lsqlite3 -lffi -o "$OUT/jsc-run" $SOURCES "$HERE/http-darwin.m"
   # The system JavaScriptCore only JITs in a process with this entitlement;
